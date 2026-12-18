@@ -180,7 +180,7 @@
         <div class="field">
           <label for="description">Description <span class="req">*</span></label>
           <textarea id="description" name="description" maxlength="1500" required></textarea>
-          <span class="hint">A few sentences on what to expect: performers, age limits, what's included.</span>
+          <span class="hint">At least a sentence on what to expect: performers, age limits, what's included.</span>
         </div>
         <div class="field">
           <span class="label">Category <span class="hint">(pick up to 3)</span></span>
@@ -393,7 +393,7 @@
         form.querySelectorAll("[aria-invalid]").forEach(function (el) { el.removeAttribute("aria-invalid"); });
         function bad(id, msg) { var el = document.getElementById(id); if (el) el.setAttribute("aria-invalid", "true"); e.push(msg); }
         if (!d.title) bad("title", "Add the event's name.");
-        if (d.description.length < 20) bad("description", "Add a short description (a sentence or two).");
+        if (d.description.length < 20) bad("description", "Add a bit more to the description (at least a full sentence).");
         if (!d.price) bad("price", "Add the price (for example Free, $15, or $20-$35).");
         if (d.dates.length === 0) e.push("Add at least one date.");
         if (!d.venue) bad("venue", "Add the venue's name.");

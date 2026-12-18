@@ -231,7 +231,7 @@ function validate(body, today) {
     if (f.endTime && !f.startTime) errors.push("Add a start time, or clear the end time.");
   }
   if (!f.price) errors.push("Add the price (for example Free, $15, or $20-$35).");
-  if (f.description.length < 20) errors.push("Add a short description (a sentence or two).");
+  if (f.description.length < 20) errors.push("Add a bit more to the description (at least a full sentence).");
   if (f.eventUrl === null) errors.push("The event page link should start with http:// or https://.");
   if (f.ticketUrl === null) errors.push("The ticket link should start with http:// or https://.");
   if (f.imageUrl === null) errors.push("The image link should start with http:// or https://.");

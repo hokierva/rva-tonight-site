@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Submit an Event — RVA Tonight</title>
+  <meta name="description" content="Richmond venues, businesses and organizers: send us your event details and we'll review them for the RVA Tonight app.">
+  <link rel="canonical" href="https://rvatonightapp.com/submit-event.html">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <meta name="theme-color" content="#0E0C12">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Space+Mono:wght@400;700&family=Unbounded:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --bg: #0E0C12;
+      --bg-elevated: #141218;
+      --surface: #1E1C22;
+      --border: #2A2630;
+      --text: #F0ECE4;
+      --text-secondary: #C0BAC7;
+      --text-muted: #8A8492;
+      --accent: #EA883A;
+      --accent-hover: #F09A52;
+      --accent-bg: rgba(234, 136, 58, 0.10);
+      --accent-border: rgba(234, 136, 58, 0.30);
+      --danger: #F2766B;
+      --success: #6FCF97;
+      --radius: 12px;
+    }
+    html { -webkit-font-smoothing: antialiased; }
+    body {
+      font-family: 'DM Sans', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 720px; margin: 0 auto; padding: 0 24px; }
+    .accent { color: var(--accent); }
+
+    nav { padding: 20px 0; border-bottom: 1px solid var(--border); margin-bottom: 48px; }
+    nav .container { display: flex; align-items: center; justify-content: space-between; }
+    .nav-logo { font-family: 'Unbounded', sans-serif; font-weight: 800; font-size: 20px; color: var(--text); }
+    .nav-logo:hover { text-decoration: none; }
+    .back-link { font-size: 14px; color: var(--text-muted); }
+    .back-link:hover { color: var(--text); text-decoration: none; }
+
+    .page-header { margin-bottom: 36px; }
+    .eyebrow {
+      font-family: 'Space Mono', monospace; text-transform: uppercase; letter-spacing: 1.5px;
+      font-size: 12px; color: var(--accent); margin-bottom: 12px;
+    }
+    .page-header h1 { font-family: 'Unbounded', sans-serif; font-weight: 800; font-size: 34px; line-height: 1.2; margin-bottom: 14px; }
+    .page-header p { color: var(--text-secondary); font-size: 16px; }
+
+    form { display: flex; flex-direction: column; gap: 28px; }
+    fieldset {
+      border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-elevated);
+      padding: 24px; display: flex; flex-direction: column; gap: 18px;
+    }
+    legend {
+      font-family: 'Unbounded', sans-serif; font-weight: 700; font-size: 15px;
+      padding: 0 8px; margin-left: -8px;
+    }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    label, .label { font-size: 14px; font-weight: 500; }
+    .req { color: var(--accent); }
+    .hint { font-size: 13px; color: var(--text-muted); }
+    input[type=text], input[type=email], input[type=tel], input[type=url], input[type=date], input[type=time], textarea {
+      width: 100%; font: inherit; font-size: 15px; color: var(--text);
+      background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+      padding: 11px 12px; transition: border-color 0.2s;
+      color-scheme: dark;
+    }
+    textarea { min-height: 120px; resize: vertical; }
+    input:focus, textarea:focus { outline: none; border-color: var(--accent); }
+    input[aria-invalid=true], textarea[aria-invalid=true] { border-color: var(--danger); }
+
+    .dates { display: flex; flex-direction: column; gap: 10px; }
+    .date-row { display: flex; gap: 10px; align-items: center; }
+    .date-row input { flex: 1; }
+    .icon-btn {
+      background: none; border: 1px solid var(--border); color: var(--text-muted); border-radius: 8px;
+      width: 42px; height: 42px; cursor: pointer; font-size: 18px; flex-shrink: 0;
+    }
+    .icon-btn:hover { color: var(--text); border-color: var(--text-muted); }
+    .link-btn {
+      align-self: flex-start; background: none; border: none; color: var(--accent);
+      font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; padding: 0;
+    }
+    .link-btn:disabled { color: var(--text-muted); cursor: default; }
+
+    .check { display: flex; align-items: center; gap: 10px; font-size: 14px; cursor: pointer; }
+    .check input { width: 18px; height: 18px; accent-color: var(--accent); }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip input { position: absolute; opacity: 0; pointer-events: none; }
+    .chip span {
+      display: inline-block; padding: 7px 14px; border-radius: 999px; font-size: 13px;
+      border: 1px solid var(--border); color: var(--text-secondary); cursor: pointer; user-select: none;
+      transition: all 0.15s;
+    }
+    .chip input:checked + span { background: var(--accent-bg); border-color: var(--accent-border); color: var(--text); }
+    .chip input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .chip input:disabled + span { opacity: 0.4; cursor: default; }
+
+    /* Hidden from people, visible to bots that fill every field */
+    .hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+
+    .errors {
+      display: none; border: 1px solid var(--danger); background: rgba(242, 118, 107, 0.08);
+      border-radius: var(--radius); padding: 16px 20px; color: var(--text); font-size: 14px;
+    }
+    .errors ul { margin: 8px 0 0 18px; }
+    .submit-row { display: flex; flex-direction: column; gap: 10px; }
+    button[type=submit] {
+      align-self: flex-start; padding: 14px 28px; border: none; border-radius: 8px;
+      background: var(--accent); color: #fff; font: inherit; font-weight: 700; font-size: 15px;
+      cursor: pointer; transition: background 0.2s, transform 0.2s;
+    }
+    button[type=submit]:hover { background: var(--accent-hover); transform: translateY(-1px); }
+    button[type=submit]:disabled { opacity: 0.6; cursor: default; transform: none; }
+
+    .success {
+      display: none; border: 1px solid var(--accent-border); background: var(--accent-bg);
+      border-radius: var(--radius); padding: 32px; text-align: center;
+    }
+    .success h2 { font-family: 'Unbounded', sans-serif; font-size: 22px; margin-bottom: 10px; }
+    .success p { color: var(--text-secondary); margin-bottom: 18px; }
+    .success button {
+      background: none; border: 1px solid var(--accent-border); color: var(--text); border-radius: 8px;
+      padding: 10px 20px; font: inherit; cursor: pointer;
+    }
+
+    footer {
+      margin-top: 80px; padding: 32px 0; border-top: 1px solid var(--border);
+      text-align: center; font-size: 12px; color: var(--text-muted);
+    }
+    @media (max-width: 600px) {
+      .page-header h1 { font-size: 26px; }
+      .row { grid-template-columns: 1fr; }
+      fieldset { padding: 20px 16px; }
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="container">
+      <a href="index.html" class="nav-logo"><span>RVA </span><span class="accent">Tonight</span></a>
+      <a href="index.html" class="back-link">← Back to home</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="page-header">
+      <div class="eyebrow">For venues &amp; organizers</div>
+      <h1>Submit your event</h1>
+      <p>Hosting something in Richmond? Send us the details and we'll review them for the RVA Tonight app. Every submission is checked by a person before it appears.</p>
+    </div>
+
+    <div class="success" id="success" role="status" aria-live="polite">
+      <h2>Thanks, we got it!</h2>
+      <p id="successText">We'll review your event before it shows in the app. If we have questions, we'll email you.</p>
+      <button type="button" id="another">Submit another event</button>
+    </div>
+
+    <form id="eventForm" novalidate>
+      <div class="errors" id="errors" role="alert" tabindex="-1"></div>
+
+      <fieldset>
+        <legend>The event</legend>
+        <div class="field">
+          <label for="title">Event name <span class="req">*</span></label>
+          <input type="text" id="title" name="title" maxlength="150" required>
+        </div>
+        <div class="field">
+          <label for="description">Description <span class="req">*</span></label>
+          <textarea id="description" name="description" maxlength="1500" required></textarea>
+          <span class="hint">At least a sentence on what to expect: performers, age limits, what's included.</span>
+        </div>
+        <div class="field">
+          <span class="label">Category <span class="hint">(pick up to 3)</span></span>
+          <div class="chips" id="categories"></div>
+        </div>
+        <div class="field">
+          <label for="price">Price <span class="req">*</span></label>
+          <input type="text" id="price" name="price" maxlength="60" placeholder="Free, $15, $20–$35, $10 at the door" required>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>When</legend>
+        <div class="field">
+          <span class="label">Date <span class="req">*</span></span>
+          <div class="dates" id="dates"></div>
+          <button type="button" class="link-btn" id="addDate">+ Add another date</button>
+          <span class="hint">Same event on several nights? Add each date and we'll list each one.</span>
+        </div>
+        <label class="check"><input type="checkbox" id="allDay" name="allDay"> All-day event</label>
+        <div class="row" id="timeRow">
+          <div class="field">
+            <label for="startTime">Start time</label>
+            <input type="time" id="startTime" name="startTime">
+          </div>
+          <div class="field">
+            <label for="endTime">End time</label>
+            <input type="time" id="endTime" name="endTime">
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Where</legend>
+        <div class="field">
+          <label for="venue">Venue name <span class="req">*</span></label>
+          <input type="text" id="venue" name="venue" maxlength="120" list="venueList" autocomplete="off" required>
+          <datalist id="venueList"></datalist>
+        </div>
+        <div class="field">
+          <label for="venueAddress">Venue address</label>
+          <input type="text" id="venueAddress" name="venueAddress" maxlength="200" placeholder="Street, city">
+          <span class="hint">Helps us place new venues on the map.</span>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Links</legend>
+        <div class="field">
+          <label for="eventUrl">Event page</label>
+          <input type="url" id="eventUrl" name="eventUrl" maxlength="500" placeholder="https://">
+        </div>
+        <div class="field">
+          <label for="ticketUrl">Tickets</label>
+          <input type="url" id="ticketUrl" name="ticketUrl" maxlength="500" placeholder="https://">
+        </div>
+        <div class="field">
+          <label for="imageUrl">Image</label>
+          <input type="url" id="imageUrl" name="imageUrl" maxlength="500" placeholder="https://">
+          <span class="hint">A link to a flyer or photo we can use.</span>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>About you</legend>
+        <div class="row">
+          <div class="field">
+            <label for="contactName">Your name <span class="req">*</span></label>
+            <input type="text" id="contactName" name="contactName" maxlength="100" autocomplete="name" required>
+          </div>
+          <div class="field">
+            <label for="business">Business or organization <span class="req">*</span></label>
+            <input type="text" id="business" name="business" maxlength="120" autocomplete="organization" required>
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="email">Email <span class="req">*</span></label>
+            <input type="email" id="email" name="email" maxlength="200" autocomplete="email" required>
+          </div>
+          <div class="field">
+            <label for="phone">Phone</label>
+            <input type="tel" id="phone" name="phone" maxlength="40" autocomplete="tel">
+          </div>
+        </div>
+        <div class="field">
+          <label for="message">Anything else we should know?</label>
+          <textarea id="message" name="message" maxlength="1000" style="min-height:80px"></textarea>
+          <span class="hint">We use your contact details only to ask about this event. They're never shown in the app.</span>
+        </div>
+      </fieldset>
+
+      <div class="hp" aria-hidden="true">
+        <label for="website">Leave this empty</label>
+        <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+      </div>
+
+      <div class="submit-row">
+        <button type="submit" id="submitBtn">Submit event</button>
+      </div>
+    </form>
+  </main>
+
+  <footer>
+    &copy; 2026 RVA Tonight. Made in Richmond, VA.
+  </footer>
+
+  <script>
+    (function () {
+      var CATEGORIES = ["Live Music", "Comedy", "Theater & Film", "Arts & Culture", "Food & Drink", "Sports",
+        "Nightlife", "Community", "Family", "Wellness", "Education", "Outdoors"];
+      var MAX_DATES = 10;
+      var form = document.getElementById("eventForm");
+      var errorsBox = document.getElementById("errors");
+      var datesBox = document.getElementById("dates");
+      var addDateBtn = document.getElementById("addDate");
+      var loadedAt = Date.now();
+
+      function todayStr() {
+        var d = new Date();
+        return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+      }
+
+      // Categories, max 3
+      var catBox = document.getElementById("categories");
+      CATEGORIES.forEach(function (c) {
+        var label = document.createElement("label");
+        label.className = "chip";
+        var input = document.createElement("input");
+        input.type = "checkbox"; input.name = "categories"; input.value = c;
+        var span = document.createElement("span");
+        span.textContent = c;
+        label.appendChild(input); label.appendChild(span);
+        catBox.appendChild(label);
+      });
+      catBox.addEventListener("change", function () {
+        var boxes = catBox.querySelectorAll("input");
+        var picked = catBox.querySelectorAll("input:checked").length;
+        boxes.forEach(function (b) { b.disabled = !b.checked && picked >= 3; });
+      });
+
+      // Dates
+      function addDateRow(value) {
+        var row = document.createElement("div");
+        row.className = "date-row";
+        var input = document.createElement("input");
+        input.type = "date"; input.name = "dates"; input.min = todayStr(); input.required = true;
+        input.setAttribute("aria-label", "Event date");
+        if (value) input.value = value;
+        row.appendChild(input);
+        var remove = document.createElement("button");
+        remove.type = "button"; remove.className = "icon-btn"; remove.textContent = "×";
+        remove.setAttribute("aria-label", "Remove this date");
+        remove.addEventListener("click", function () { row.remove(); syncDates(); });
+        row.appendChild(remove);
+        datesBox.appendChild(row);
+        syncDates();
+        return input;
+      }
+      function syncDates() {
+        var rows = datesBox.querySelectorAll(".date-row");
+        rows.forEach(function (r) { r.querySelector(".icon-btn").style.visibility = rows.length > 1 ? "visible" : "hidden"; });
+        addDateBtn.disabled = rows.length >= MAX_DATES;
+      }
+      addDateBtn.addEventListener("click", function () { addDateRow().focus(); });
+      addDateRow();
+
+      // All day hides times
+      var allDay = document.getElementById("allDay");
+      allDay.addEventListener("change", function () {
+        document.getElementById("timeRow").style.display = allDay.checked ? "none" : "";
+      });
+
+      // Venue suggestions from the sheet's Venues tab
+      fetch("/api/submit-event").then(function (r) { return r.ok ? r.json() : { venues: [] }; }).then(function (data) {
+        var list = document.getElementById("venueList");
+        (data.venues || []).forEach(function (v) {
+          var opt = document.createElement("option"); opt.value = v; list.appendChild(opt);
+        });
+      }).catch(function () {});
+
+      function showErrors(list) {
+        errorsBox.innerHTML = "";
+        var p = document.createElement("strong");
+        p.textContent = "Please fix the following:";
+        var ul = document.createElement("ul");
+        list.forEach(function (msg) { var li = document.createElement("li"); li.textContent = msg; ul.appendChild(li); });
+        errorsBox.appendChild(p); errorsBox.appendChild(ul);
+        errorsBox.style.display = "block";
+        errorsBox.focus();
+        errorsBox.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+
+      function collect() {
+        var get = function (id) { return document.getElementById(id).value.trim(); };
+        return {
+          title: get("title"), description: get("description"), price: get("price"),
+          categories: Array.prototype.map.call(catBox.querySelectorAll("input:checked"), function (b) { return b.value; }),
+          dates: Array.prototype.map.call(datesBox.querySelectorAll("input"), function (i) { return i.value; }).filter(Boolean),
+          allDay: allDay.checked, startTime: get("startTime"), endTime: get("endTime"),
+          venue: get("venue"), venueAddress: get("venueAddress"),
+          eventUrl: get("eventUrl"), ticketUrl: get("ticketUrl"), imageUrl: get("imageUrl"),
+          contactName: get("contactName"), business: get("business"), email: get("email"), phone: get("phone"),
+          message: get("message"), website: document.getElementById("website").value, formLoadedAt: loadedAt
+        };
+      }
+
+      function checkLocally(d) {
+        var e = [];
+        form.querySelectorAll("[aria-invalid]").forEach(function (el) { el.removeAttribute("aria-invalid"); });
+        function bad(id, msg) { var el = document.getElementById(id); if (el) el.setAttribute("aria-invalid", "true"); e.push(msg); }
+        if (!d.title) bad("title", "Add the event's name.");
+        if (d.description.length < 20) bad("description", "Add a bit more to the description (at least a full sentence).");
+        if (!d.price) bad("price", "Add the price (for example Free, $15, or $20-$35).");
+        if (d.dates.length === 0) e.push("Add at least one date.");
+        if (!d.venue) bad("venue", "Add the venue's name.");
+        if (!d.allDay && d.endTime && !d.startTime) bad("startTime", "Add a start time, or clear the end time.");
+        ["eventUrl", "ticketUrl", "imageUrl"].forEach(function (k) {
+          if (d[k] && !/^https?:\/\//i.test(d[k])) bad(k, "Links should start with http:// or https://.");
+        });
+        if (!d.contactName) bad("contactName", "Add your name.");
+        if (!d.business) bad("business", "Add your business or organization.");
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) bad("email", "Add a valid email address.");
+        return e;
+      }
+
+      form.addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        var data = collect();
+        var local = checkLocally(data);
+        if (local.length) { showErrors(local); return; }
+        errorsBox.style.display = "none";
+        var btn = document.getElementById("submitBtn");
+        btn.disabled = true; btn.textContent = "Sending…";
+        fetch("/api/submit-event", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data)
+        }).then(function (r) {
+          return r.json().catch(function () { return { ok: false, errors: ["Something went wrong. Please try again."] }; });
+        }).then(function (res) {
+          if (res.ok) {
+            var n = data.dates.length;
+            document.getElementById("successText").textContent = (n > 1 ? "All " + n + " dates are in. " : "") +
+              "We'll review your event before it shows in the app. If we have questions, we'll email you.";
+            form.style.display = "none";
+            document.getElementById("success").style.display = "block";
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          } else {
+            showErrors(res.errors && res.errors.length ? res.errors : ["Something went wrong. Please try again."]);
+          }
+        }).catch(function () {
+          showErrors(["We couldn't reach the server. Check your connection and try again."]);
+        }).then(function () {
+          btn.disabled = false; btn.textContent = "Submit event";
+        });
+      });
+
+      document.getElementById("another").addEventListener("click", function () {
+        form.reset();
+        catBox.querySelectorAll("input").forEach(function (b) { b.disabled = false; });
+        datesBox.innerHTML = ""; addDateRow();
+        document.getElementById("timeRow").style.display = "";
+        loadedAt = Date.now();
+        document.getElementById("success").style.display = "none";
+        form.style.display = "";
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    })();
+  </script>
+</body>
+</html>

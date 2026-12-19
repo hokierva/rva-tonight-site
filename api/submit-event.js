@@ -5,7 +5,10 @@
 // same way a person would fill it in:
 //   approved = unchecked, so nothing reaches the app until it's reviewed
 //   added_by = "Venue submission" (an existing option in the sheet's dropdown)
-//   notes    = "Business submission via website" + the submitter's contact details
+//   notes    = "Business submission via website" + where to find the contact details
+// The submitter's contact details (name, business, email, phone, message) go to
+// the Submissions tab, one row per submission. The Events tab is published as a
+// CSV for the API, so nothing personal is written there.
 // Formula columns (time, location, categories, venue_website) are left alone.
 // The venue cell is only filled when the name matches a row on the Venues tab
 // (the sheet's dropdown rejects anything else); otherwise the venue name and
@@ -14,6 +17,7 @@
 const { readCredentials, isConfigured, sheetsRequest, getValues } = require("./_sheets");
 
 const EVENTS_TAB = "Events";
+const SUBMISSIONS_TAB = "Submissions";
 const VENUES_TAB = "Venues";
 const ADDED_BY = "Venue submission";
 const FORMULA_COLUMNS = new Set(["time", "location", "categories", "venue_website"]);
@@ -187,6 +191,51 @@ async function writeRows(creds, rowObjects) {
   return { firstRow, lastRow };
 }
 
+/**
+ * Adds one row to the Submissions tab and returns its row number.
+ * The tab is not published, unlike Events, so contact details stay private.
+ */
+async function writeSubmission(creds, f, today) {
+  const header = (await getValues(creds, `${SUBMISSIONS_TAB}!1:1`))[0] || [];
+  const columns = header.map((h) => String(h).trim().toLowerCase());
+  for (const required of ["submitted_on", "event_title", "contact_name", "email"]) {
+    if (!columns.includes(required)) throw new Error(`${SUBMISSIONS_TAB} tab is missing the "${required}" column`);
+  }
+  const obj = {
+    submitted_on: today,
+    event_title: asText(f.title),
+    event_dates: f.dates.join(", "),
+    events_tab_rows: "",
+    contact_name: asText(f.contactName),
+    business: asText(f.business),
+    email: asText(f.email),
+    phone: asText(f.phone),
+    message: asText(f.message),
+  };
+  const values = [columns.map((col) => (col in obj ? obj[col] : ""))];
+  const lastCol = columnLetter(columns.length - 1);
+  const range = `${SUBMISSIONS_TAB}!A1:${lastCol}1`;
+  const data = await sheetsRequest(
+    creds,
+    `/values/${encodeURIComponent(range)}:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS`,
+    { method: "POST", body: JSON.stringify({ range, majorDimension: "ROWS", values }) }
+  );
+  const m = /![A-Z]+(\d+)/.exec(data.updates?.updatedRange || "");
+  return { row: m ? Number(m[1]) : null, columns };
+}
+
+/** Fills in which Events tab rows a submission became, once they're written. */
+async function linkSubmission(creds, submission, firstRow, lastRow) {
+  const col = submission.columns.indexOf("events_tab_rows");
+  if (!submission.row || col < 0) return;
+  const cell = `${SUBMISSIONS_TAB}!${columnLetter(col)}${submission.row}`;
+  const text = firstRow === lastRow ? `${firstRow}` : `${firstRow}-${lastRow}`;
+  await sheetsRequest(creds, `/values/${encodeURIComponent(cell)}?valueInputOption=USER_ENTERED`, {
+    method: "PUT",
+    body: JSON.stringify({ range: cell, majorDimension: "ROWS", values: [[`'${text}`]] }),
+  });
+}
+
 // ─── Validation ──────────────────────────────────────────────────────────────
 
 function validate(body, today) {
@@ -241,12 +290,15 @@ function validate(body, today) {
   return { fields: f, errors };
 }
 
-function buildRows(f, matchedVenue, today) {
+function buildRows(f, matchedVenue, today, submissionRow) {
   const start = f.allDay ? "" : toSheetTime(f.startTime) || "";
   const end = f.allDay || !start ? "" : toSheetTime(f.endTime) || "";
 
-  const contact = [f.contactName, f.business, f.email, f.phone].filter(Boolean).join(", ");
-  const noteParts = [`Business submission via website on ${today}.`, `Contact: ${contact}.`];
+  const where = submissionRow ? `${SUBMISSIONS_TAB} tab, row ${submissionRow}` : `${SUBMISSIONS_TAB} tab`;
+  const noteParts = [
+    `Business submission via website on ${today} from ${f.business}.`,
+    `Contact details${f.message ? " and message" : ""} are on the ${where}.`,
+  ];
   if (!matchedVenue) {
     noteParts.push(
       `Venue as typed (not on the Venues tab yet): ${f.venue}${f.venueAddress ? `, ${f.venueAddress}` : ""}.`
@@ -255,7 +307,6 @@ function buildRows(f, matchedVenue, today) {
     noteParts.push(`Address given: ${f.venueAddress}.`);
   }
   if (f.dates.length > 1) noteParts.push(`Submitted with ${f.dates.length} dates: ${f.dates.join(", ")}.`);
-  if (f.message) noteParts.push(`Message: ${f.message}`);
   const notes = noteParts.join(" ");
 
   return f.dates.map((date) => {
@@ -341,7 +392,14 @@ module.exports = async function handler(req, res) {
     const venues = await loadVenueNames(creds);
     const wanted = normalizeName(fields.venue);
     const matchedVenue = venues.find((v) => normalizeName(v) === wanted) || null;
-    const { firstRow, lastRow } = await writeRows(creds, buildRows(fields, matchedVenue, today));
+    // Contact details first, so the event rows can point to them
+    const submission = await writeSubmission(creds, fields, today);
+    const { firstRow, lastRow } = await writeRows(creds, buildRows(fields, matchedVenue, today, submission.row));
+    try {
+      await linkSubmission(creds, submission, firstRow, lastRow);
+    } catch (err) {
+      console.error("[submit-event] couldn't note the event rows on the Submissions tab:", err.message);
+    }
     console.log(`[submit-event] wrote rows ${firstRow}-${lastRow} for "${fields.title}" (${fields.business})`);
     return res.status(200).json({ ok: true, count: fields.dates.length });
   } catch (err) {

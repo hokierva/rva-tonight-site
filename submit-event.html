@@ -35,6 +35,7 @@
     label, .label { font-size: 14px; font-weight: 500; }
     .req { color: var(--accent); }
     .hint { font-size: 13px; color: var(--text-muted); }
+    .hint a { text-decoration: underline; text-underline-offset: 2px; }
     input[type=text], input[type=email], input[type=tel], input[type=url], input[type=date], input[type=time], textarea {
       width: 100%; font: inherit; font-size: 15px; color: var(--text);
       background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
@@ -225,7 +226,7 @@
           <div class="field">
             <label for="message">Anything else we should know?</label>
             <textarea id="message" name="message" maxlength="1000" style="min-height:80px"></textarea>
-            <span class="hint">We use your contact details only to ask about this event. They're never shown in the app.</span>
+            <span class="hint">We use your contact details only to ask about this event. They're never shown in the app. See our <a href="/privacy.html">privacy policy</a>.</span>
           </div>
         </fieldset>
 

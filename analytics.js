@@ -11,7 +11,7 @@
  * PostHog has loaded are queued and sent once it has.
  */
 (function () {
-  var POSTHOG_PROJECT_TOKEN = '';
+  var POSTHOG_PROJECT_TOKEN = 'phc_vPJCmJaffQ7buwxog84vRioD7i8XfBQnGYsviBUsNMfQ';
   // US cloud. Use 'https://eu.i.posthog.com' if the PostHog project is in the EU.
   var POSTHOG_HOST = 'https://us.i.posthog.com';
 

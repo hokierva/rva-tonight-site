@@ -106,6 +106,7 @@
       fieldset { padding: 20px 16px; }
     }
   </style>
+  <script src="/analytics.js"></script>
 </head>
 <body>
   <script src="/site-layout.js"></script>
@@ -380,12 +381,15 @@
         }).then(function (res) {
           if (res.ok) {
             var n = data.dates.length;
+            // No contact details go to analytics: only what kind of event it was.
+            window.rvtTrack && window.rvtTrack("event_submitted", { date_count: n, categories: data.categories || [] });
             document.getElementById("successText").textContent = (n > 1 ? "All " + n + " dates are in. " : "") +
               "We'll review your event before it shows in the app. If we have questions, we'll email you.";
             form.style.display = "none";
             document.getElementById("success").style.display = "block";
             window.scrollTo({ top: 0, behavior: "smooth" });
           } else {
+            window.rvtTrack && window.rvtTrack("event_submission_rejected", { error_count: (res.errors || []).length });
             showErrors(res.errors && res.errors.length ? res.errors : ["Something went wrong. Please try again."]);
           }
         }).catch(function () {
